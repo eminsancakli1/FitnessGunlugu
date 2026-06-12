@@ -118,15 +118,8 @@ Kayıt olduktan sonra admin paneline erişmek için kullanıcı adını `Program
 // Pages/Admin/Mesajlar.cshtml.cs
 private bool AdminMi => User.Identity?.Name == "KULLANICI_ADIN";
 ```
-
 ---
 
-## 📝 Lisans
-
-Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.
-
----
-
-## 🤝 İletişim
+##  İletişim
 
 Herhangi bir soru veya öneri için issue açabilirsiniz.
