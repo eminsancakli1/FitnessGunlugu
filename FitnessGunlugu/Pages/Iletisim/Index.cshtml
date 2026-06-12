@@ -1,0 +1,222 @@
+﻿@page
+@model FitnessGunlugu.Pages.Iletisim.IndexModel
+@{
+    ViewData["Title"] = "İletişim";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <h4 class="fw-bold mb-2">İletişim</h4>
+        <p class="text-muted mb-4">
+            Öneri, şikayet veya herhangi bir konuda bize ulaşabilirsiniz.
+        </p>
+
+        @if (TempData["Basarili"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="bi bi-check-circle-fill me-2"></i>@TempData["Basarili"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <!-- İletişim bilgileri -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width:44px;height:44px;background:#d8f3dc;border-radius:10px;
+                            display:flex;align-items:center;justify-content:center">
+                            <i class="bi bi-envelope-fill" style="color:#1b4332;font-size:18px"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small">E-posta</div>
+                            <div class="fw-medium">
+                                <a href="mailto:destek@fitnessgunlugu.com"
+                                       style="color:#1b4332;text-decoration:none">
+                                    destek@fitnessgunlugu.com
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-3 h-100">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width:44px;height:44px;background:#d8f3dc;border-radius:10px;
+                            display:flex;align-items:center;justify-content:center">
+                            <i class="bi bi-telephone-fill" style="color:#1b4332;font-size:18px"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small">Telefon</div>
+                            <div class="fw-medium">
+                                <a href="tel:+905321234567"
+                                       style="color:#1b4332;text-decoration:none">
+                                    +90 543 337 03 38
+                                </a>
+                            </div>
+                            <div class="text-muted small">Pzt–Cum, 09:00–18:00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Konu seçim kartları -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card p-3 text-center h-100 konu-kart"
+                     id="kart-oneri" style="cursor:pointer;border:2px solid transparent"
+                     onclick="secKonu('Öneri','kart-oneri')">
+                    <div style="font-size:30px">💡</div>
+                    <div class="fw-bold mt-2">Öneri</div>
+                    <div class="text-muted small">Yeni özellik veya iyileştirme öner</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 text-center h-100 konu-kart"
+                     id="kart-sikayet" style="cursor:pointer;border:2px solid transparent"
+                     onclick="secKonu('Şikayet','kart-sikayet')">
+                    <div style="font-size:30px">⚠️</div>
+                    <div class="fw-bold mt-2">Şikayet</div>
+                    <div class="text-muted small">Bir sorun veya hata bildir</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 text-center h-100 konu-kart"
+                     id="kart-diger" style="cursor:pointer;border:2px solid transparent"
+                     onclick="secKonu('Diğer','kart-diger')">
+                    <div style="font-size:30px">✉️</div>
+                    <div class="fw-bold mt-2">Diğer</div>
+                    <div class="text-muted small">Genel bir mesaj gönder</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="card p-4 mb-4">
+            <form method="post">
+                <input type="hidden" asp-for="Mesaj.Konu" id="konu-input" />
+
+                <div id="konu-goster" class="mb-3 p-2 rounded text-center"
+                     style="background:#f0fdf4;display:none">
+                    <span id="konu-text" class="fw-medium" style="color:#1b4332"></span>
+                    <button type="button" class="btn btn-sm btn-link text-muted ms-2"
+                            onclick="konuSifirla()">
+                        Değiştir
+                    </button>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium">Ad Soyad</label>
+                        <input asp-for="Mesaj.AdSoyad" class="form-control"
+                               placeholder="Adınız Soyadınız" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium">E-posta</label>
+                        <input asp-for="Mesaj.Eposta" type="email" class="form-control"
+                               placeholder="ornek@mail.com" required />
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-medium">Mesajınız</label>
+                    <textarea asp-for="Mesaj.Mesaj" class="form-control" rows="5"
+                              placeholder="Mesajınızı detaylı olarak yazın..."
+                              required></textarea>
+                    <span asp-validation-for="Mesaj.Mesaj" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-send me-2"></i>Gönder
+                </button>
+            </form>
+        </div>
+
+        <!-- SSS -->
+        <div class="card p-4">
+            <h6 class="fw-bold mb-3">Sık sorulan sorular</h6>
+            <div class="accordion accordion-flush" id="sss">
+
+                <div class="accordion-item" style="border-bottom:1px solid #eee">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed py-3" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#s1"
+                                style="background:none;font-size:14px">
+                            Verilerim güvende mi?
+                        </button>
+                    </h2>
+                    <div id="s1" class="accordion-collapse collapse" data-bs-parent="#sss">
+                        <div class="accordion-body text-muted small pb-3">
+                            Tüm verileriniz kişisel hesabınıza bağlıdır.
+                            Başka kullanıcılar verilerinizi hiçbir şekilde göremez.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item" style="border-bottom:1px solid #eee">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed py-3" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#s2"
+                                style="background:none;font-size:14px">
+                            Şifremi unuttum, ne yapmalıyım?
+                        </button>
+                    </h2>
+                    <div id="s2" class="accordion-collapse collapse" data-bs-parent="#sss">
+                        <div class="accordion-body text-muted small pb-3">
+                            Bu formu kullanarak bize ulaşın. Kısa sürede
+                            yeni şifre oluşturmanıza yardımcı olalım.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed py-3" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#s3"
+                                style="background:none;font-size:14px">
+                            Önerilerim dikkate alınıyor mu?
+                        </button>
+                    </h2>
+                    <div id="s3" class="accordion-collapse collapse" data-bs-parent="#sss">
+                        <div class="accordion-body text-muted small pb-3">
+                            Evet! Her öneri ekibimiz tarafından incelenir.
+                            Sık gelen öneriler öncelikli olarak hayata geçirilir.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function secKonu(konu, kartId) {
+            document.getElementById('konu-input').value = konu;
+            document.getElementById('konu-text').textContent = konu + ' konusu seçildi';
+            document.getElementById('konu-goster').style.display = '';
+
+            document.querySelectorAll('.konu-kart').forEach(k => {
+                k.style.borderColor   = 'transparent';
+                k.style.background    = '';
+            });
+            const secilen = document.getElementById(kartId);
+            secilen.style.borderColor = '#1b4332';
+            secilen.style.background  = '#f0fdf4';
+        }
+
+        function konuSifirla() {
+            document.getElementById('konu-input').value = '';
+            document.getElementById('konu-goster').style.display = 'none';
+            document.querySelectorAll('.konu-kart').forEach(k => {
+                k.style.borderColor = 'transparent';
+                k.style.background  = '';
+            });
+        }
+    </script>
+}

@@ -1,0 +1,192 @@
+﻿@page
+@model FitnessGunlugu.Pages.Antrenman.ListeModel
+@{
+    ViewData["Title"] = "Geçmiş Antrenmanlar";
+}
+
+@if (TempData["Basarili"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Basarili"]
+        <button class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row g-4">
+
+    <!-- Sol: Adım + Antrenman listesi -->
+    <div class="col-lg-8">
+
+        <!-- Adım sayacı -->
+        <div class="card p-3 mb-3">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <h6 class="fw-bold mb-0">
+                    <i class="bi bi-person-walking me-2" style="color:#1b4332"></i>
+                    Bugünkü Adımın
+                </h6>
+                <span class="fw-bold" style="color:#1b4332">
+                    @Model.BugunkuAdim.ToString("N0") adım
+                </span>
+            </div>
+            @{
+                double pct = Math.Min(Model.BugunkuAdim / 10000.0 * 100, 100);
+            }
+            <div class="progress mb-2">
+                <div class="progress-bar" style="width:@pct.ToString("F0")%;background:#52b788"></div>
+            </div>
+            <div class="d-flex justify-content-between small text-muted mb-2">
+                <span>Hedef: 10.000 adım</span>
+                <span style="color:#e76f51"> @Model.AdimKalorisi kcal yakıldı</span>
+            </div>
+            <form method="post" asp-page-handler="AdimKaydet" class="d-flex gap-2">
+                <input type="number" name="adimSayisi" class="form-control form-control-sm"
+                       value="@Model.BugunkuAdim" placeholder="Adım sayısı" min="0" />
+                <button class="btn btn-sm btn-primary" style="white-space:nowrap">Kaydet</button>
+            </form>
+        </div>
+
+        <!-- Antrenman listesi -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Geçmiş Antrenmanların</h5>
+            <a href="/Antrenman/Olustur" class="btn btn-primary btn-sm">+ Yeni Başla</a>
+        </div>
+
+        @if (!Model.Antrenmanlar.Any())
+        {
+            <div class="card p-5 text-center text-muted">
+                <i class="bi bi-calendar-x" style="font-size:48px"></i>
+                <p class="mt-3">Henüz antrenman yok. İlk antrenmanını oluştur!</p>
+            </div>
+        }
+        else
+        {
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Program Adı</th>
+                                <th>Süre</th>
+                                <th>Egzersiz</th>
+                                <th>Kalori</th>
+                                <th>Detay</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in Model.Antrenmanlar)
+                            {
+                                var kalori = a.Egzersizler.Sum(e => e.YakilanKalori);
+                                <tr>
+                                    <td class="small text-muted">
+                                        @a.Tarih.ToString("dd.MM.yyyy")
+                                    </td>
+                                    <td class="fw-medium">@a.Ad</td>
+                                    <td>@a.SureDakika dk</td>
+                                    <td>
+                                        <span class="badge rounded-pill"
+                                              style="background:#d8f3dc;color:#1b4332">
+                                            @a.Egzersizler.Count Hareket
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (kalori > 0)
+                                        {
+                                            <span style="color:#e76f51;font-weight:500">
+                                                 @kalori kcal
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">—</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a href="/Antrenman/Detay/@a.Id"
+                                                   class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <form method="post" asp-page-handler="Sil"
+                                                  onsubmit="return confirm('Silinsin mi?')">
+                                                <input type="hidden" name="id" value="@a.Id" />
+                                                <button class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Sağ: ML Öneriler -->
+    <div class="col-lg-4">
+        <div class="card p-3" style="border:2px dashed #52b788">
+            <h6 class="fw-bold mb-1" style="color:#1b4332">
+                 Sana Özel Antrenman Planı
+            </h6>
+            <p class="text-muted small mb-3">
+                Profilindeki kilo ve hedef bilgilerine göre
+                makine öğrenmesi ile hesaplandı.
+            </p>
+
+            @if (!Model.MLOnerileri.Any())
+            {
+                <div class="text-center text-muted py-3">
+                    <i class="bi bi-person-gear" style="font-size:32px"></i>
+                    <p class="small mt-2">
+                        Öneri almak için
+                        <a href="/Profil" style="color:#1b4332">Profil</a>
+                        sayfasından bilgilerini gir.
+                    </p>
+                </div>
+            }
+            else
+            {
+                @foreach (var o in Model.MLOnerileri)
+                {
+                    <div class="mb-2 p-2 rounded" style="background:#f0fdf4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fw-medium" style="font-size:13px">
+                                    @o.EgzersizAdi
+                                </div>
+                                <div class="text-muted" style="font-size:11px">
+                                    @o.KasGrubu · @o.SetSayisi×@o.TekrarSayisi
+                                    @(o.OnerilAgirlikKg > 0 ? $"· {o.OnerilAgirlikKg} kg" : "· Vücut ağırlığı")
+                                </div>
+                                <div class="text-muted" style="font-size:11px">
+                                    Dinlenme: @o.DinlenmeSuresi
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div style="font-size:12px;color:#e76f51;font-weight:500">
+                                     ~@o.TahminiKalori kcal
+                                </div>
+                                <span class="badge"
+                                      style="background:#1b4332;color:#fff;font-size:10px">
+                                    @o.Yogunluk
+                                </span>
+                            </div>
+                        </div>
+                        <div style="font-size:11px;color:#666;margin-top:3px">
+                            @o.Aciklama
+                        </div>
+                    </div>
+                }
+
+                <div class="mt-2 p-2 rounded text-center" style="background:#fff3cd;font-size:11px;color:#856404">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Kalori tahminleri <strong>tam form</strong> ile yapıldığında geçerlidir.
+                    Kısmi formda %30 daha az kalori yakılır.
+                </div>
+            }
+        </div>
+    </div>
+</div>

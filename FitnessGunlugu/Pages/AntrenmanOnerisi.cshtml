@@ -1,0 +1,18 @@
+﻿@page
+@model FitnessGunlugu.Pages.AntrenmanOnerisiModel
+@{
+    ViewData["Title"] = "ML Destekli Antrenman";
+}
+
+<h2>Yapay Zeka Antrenman Önerisi</h2>
+
+<ul>
+    @foreach (var egzersiz in Model.Liste)
+    {
+        <li>
+            <strong>@egzersiz.EgzersizAdi</strong> -
+            @egzersiz.SetSayisi Set x @egzersiz.TekrarSayisi Tekrar
+            (@egzersiz.TahminiKalori kcal yakarsınız)
+        </li>
+    }
+</ul>

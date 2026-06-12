@@ -1,0 +1,179 @@
+﻿@page
+@model FitnessGunlugu.Pages.Antrenman.OlusturModel
+@{
+    ViewData["Title"] = "Yeni Antrenman";
+}
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card p-4 shadow-sm" style="border-radius:12px; border:none;">
+            <h4 class="fw-bold mb-4">Manuel Başlat </h4>
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label text-muted small">Antrenman Bölgesi Seçin</label>
+                    <select asp-for="YeniAntrenman.Ad" class="form-select" required
+                            id="bolgeSecim" onchange="bolgeGuncelle(this.value)">
+                        <option value="">-- Bölge Seç --</option>
+                        <option value="Göğüs & Arka Kol">Göğüs & Arka Kol</option>
+                        <option value="Sırt & Ön Kol">Sırt & Ön Kol</option>
+                        <option value="Bacak & Kalça">Bacak & Kalça</option>
+                        <option value="Omuz & Karın">Omuz & Karın</option>
+                        <option value="Tüm Vücut (Full Body)">Tüm Vücut (Full Body)</option>
+                        <option value="Kardiyo & HIIT">Kardiyo & HIIT</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small">Hedeflenen Süre (Dakika)</label>
+                    <input asp-for="YeniAntrenman.SureDakika" type="number" class="form-control"
+                           value="60" required id="sureDakika" />
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted small">Antrenman Öncesi Notlar</label>
+                    <textarea asp-for="YeniAntrenman.Notlar" class="form-control" rows="2"
+                              placeholder="Örn: Bugün enerjim yüksek..."></textarea>
+                </div>
+                <button type="submit" class="btn w-100 py-2 fw-bold"
+                        style="background:#1b4332;color:white;">
+                    Taslağı Oluştur
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <h5 class="fw-bold mb-3" style="color:#2d6a4f;">Yapay Zeka Program Önerileri</h5>
+        <div class="alert alert-info py-2 small">
+            Aşağıdaki programlardan birini seçtiğinde içindeki tüm hareketler sisteme
+            otomatik eklenecektir.
+        </div>
+
+        <!-- Profiline Özel (dinamik) -->
+        <div id="ozelProgramKart" class="card p-3 shadow-sm border-success mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0" id="ozelBaslik">
+                    Profiline Özel: @Model.HedefBolge
+                </h6>
+                <span class="badge bg-success" id="ozelKalori">
+                    ~@Model.HedefProgram.Sum(x => x.TahminiKalori) kcal
+                </span>
+            </div>
+            <p class="small text-muted mb-2" id="ozelHareketler">
+                @string.Join(", ", Model.HedefProgram.Select(x => x.EgzersizAdi))
+            </p>
+            <div id="ozelDetaylar" class="mb-2">
+                @foreach (var h in Model.HedefProgram)
+                {
+                    <div class="small text-muted">
+                        • <strong>@h.EgzersizAdi</strong> (@h.KasGrubu) —
+                        @h.SetSayisi×@h.TekrarSayisi
+                        @(h.OnerilAgirlikKg > 0 ? $"· {h.OnerilAgirlikKg} kg" : "· Vücut ağırlığı")
+                        ·  @h.TahminiKalori kcal
+                    </div>
+                }
+            </div>
+            <form method="post" asp-page-handler="Otomatik">
+                <input type="hidden" name="programAdi" id="ozelProgramAdi"
+                       value="Özel: @Model.HedefBolge" />
+                <input type="hidden" name="bolge" id="ozelBolge"
+                       value="@Model.HedefBolge" />
+                <input type="hidden" name="sure" value="60" />
+                <button type="submit" class="btn btn-sm btn-outline-success w-100">
+                    Bu Programı Seç ve Başla
+                </button>
+            </form>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card p-3 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0"> Tüm Vücut</h6>
+                        <span class="badge bg-warning text-dark">
+                            ~@Model.FullBodyProgram.Sum(x => x.TahminiKalori) kcal
+                        </span>
+                    </div>
+                    <p class="small text-muted mb-2 text-truncate">
+                        @string.Join(", ", Model.FullBodyProgram.Select(x => x.EgzersizAdi))
+                    </p>
+                    <form method="post" asp-page-handler="Otomatik">
+                        <input type="hidden" name="programAdi" value="Full Body Antrenmanı" />
+                        <input type="hidden" name="bolge" value="Tüm Vücut" />
+                        <input type="hidden" name="sure" value="60" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary w-100">Seç</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card p-3 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0"> Kardiyo & Core</h6>
+                        <span class="badge bg-danger">
+                            ~@Model.KardiyoProgram.Sum(x => x.TahminiKalori) kcal
+                        </span>
+                    </div>
+                    <p class="small text-muted mb-2 text-truncate">
+                        @string.Join(", ", Model.KardiyoProgram.Select(x => x.EgzersizAdi))
+                    </p>
+                    <form method="post" asp-page-handler="Otomatik">
+                        <input type="hidden" name="programAdi" value="Kardiyo & Karın" />
+                        <input type="hidden" name="bolge" value="Kardiyo" />
+                        <input type="hidden" name="sure" value="45" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger w-100">Seç</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Bölge adını ML için uygun koda çevir
+        const bolgeMap = {
+            "Göğüs & Arka Kol": "Göğüs",
+            "Sırt & Ön Kol": "Sırt",
+            "Bacak & Kalça": "Alt Vücut",
+            "Omuz & Karın": "Omuz",
+            "Tüm Vücut (Full Body)": "Tüm Vücut",
+            "Kardiyo & HIIT": "Kardiyo"
+        };
+
+        async function bolgeGuncelle(secilen) {
+            if (!secilen) return;
+            const bolge = bolgeMap[secilen] || "Tüm Vücut";
+            const sure = document.getElementById("sureDakika").value || 60;
+
+            try {
+                const res = await fetch(
+                    `/Antrenman/Olustur?handler=OnerisiGetir&bolge=${encodeURIComponent(bolge)}&sure=${sure}`,
+                    { headers: { "X-Requested-With": "XMLHttpRequest" } }
+                );
+                const data = await res.json();
+
+                // Başlık ve kalori
+                document.getElementById("ozelBaslik").textContent =
+                    " " + secilen + " için Öneri";
+                document.getElementById("ozelKalori").textContent =
+                    "~" + data.toplamKalori + " kcal";
+                document.getElementById("ozelProgramAdi").value = secilen;
+                document.getElementById("ozelBolge").value = bolge;
+
+                // Hareket listesi özet
+                document.getElementById("ozelHareketler").textContent =
+                    data.hareketler.map(h => h.egzersizAdi).join(", ");
+
+                // Detay satırları
+                const detayDiv = document.getElementById("ozelDetaylar");
+                detayDiv.innerHTML = data.hareketler.map(h =>
+                    `<div class="small text-muted">• <strong>${h.egzersizAdi}</strong> (${h.kasGrubu}) — ` +
+                    `${h.setSayisi}×${h.tekrarSayisi} ` +
+                    `${h.onerilAgirlikKg > 0 ? "· " + h.onerilAgirlikKg + " kg" : "· Vücut ağırlığı"} ` +
+                    `· ${h.tahminiKalori} kcal</div>`
+                ).join("");
+            } catch (e) {
+                console.error("Öneri alınamadı:", e);
+            }
+        }
+    </script>
+}

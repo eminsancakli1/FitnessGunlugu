@@ -1,0 +1,316 @@
+﻿@page
+@model FitnessGunlugu.Pages.Admin.MesajlarModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<style>
+    /* Admin Paneli Özel Sekme Tasarımı */
+    .admin-tabs {
+        border-bottom: 2px solid #d8f3dc;
+        margin-bottom: 1.5rem;
+    }
+
+        .admin-tabs .nav-link {
+            color: #2d6a4f !important; /* _Layout.cshtml'deki beyaz rengi ezdik */
+            font-weight: 500;
+            border: none;
+            border-bottom: 3px solid transparent;
+            border-radius: 0;
+            padding: 10px 20px;
+            margin-bottom: -2px;
+            transition: all 0.3s ease;
+        }
+
+            .admin-tabs .nav-link:hover {
+                color: #1b4332 !important; /* Hover rengini ezdik */
+                background-color: #f0fdf4;
+                border-color: transparent;
+                border-bottom: 3px solid #52b788;
+            }
+
+            .admin-tabs .nav-link.active {
+                color: #1b4332 !important;
+                background-color: transparent !important;
+                border: none;
+                border-bottom: 3px solid #1b4332 !important;
+                font-weight: 700;
+            }
+</style>
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Admin Paneli</h4>
+        <p class="text-muted small mb-0">Sistem yönetimi</p>
+    </div>
+    @if (Model.OkunmamisSayi > 0)
+    {
+        <span class="badge rounded-pill"
+              style="background:#e76f51;color:#fff;font-size:14px">
+            @Model.OkunmamisSayi okunmamış mesaj
+        </span>
+    }
+</div>
+
+<ul class="nav nav-tabs admin-tabs">
+    <li class="nav-item">
+        <a class="nav-link @(Model.AktifTab == "mesajlar" ? "active" : "")"
+               href="/Admin/Mesajlar?tab=mesajlar">
+            <i class="bi bi-chat-left-text me-2"></i>Mesajlar
+            @if (Model.OkunmamisSayi > 0)
+            {
+                <span class="badge bg-danger ms-1">@Model.OkunmamisSayi</span>
+            }
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(Model.AktifTab == "loglar" ? "active" : "")"
+               href="/Admin/Mesajlar?tab=loglar">
+            <i class="bi bi-clipboard-data me-2"></i>Giriş/Çıkış Logları
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(Model.AktifTab == "kullanicilar" || Model.AktifTab == "kullanici" ? "active" : "")"
+               href="/Admin/Mesajlar?tab=kullanicilar">
+            <i class="bi bi-people me-2"></i>Kullanıcılar
+        </a>
+    </li>
+</ul>
+
+@if (Model.AktifTab == "mesajlar")
+{
+    @if (!Model.Mesajlar.Any())
+    {
+        <div class="card p-5 text-center text-muted">
+            <i class="bi bi-inbox" style="font-size:48px"></i>
+            <p class="mt-3">Henüz mesaj yok.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var m in Model.Mesajlar)
+            {
+                <div class="col-12">
+                    <div class="card p-3 @(!m.Okundu ? "border-warning border-2" : "")">
+                        <div class="row align-items-start g-2">
+                            <div class="col-md-2">
+                                <div class="text-muted small">
+                                    @m.Tarih.ToString("dd.MM.yyyy HH:mm")
+                                </div>
+                                @if (!m.Okundu)
+                                {
+                                    <span class="badge bg-warning text-dark mt-1">Yeni</span>
+                                }
+                            </div>
+                            <div class="col-md-2">
+                                <div class="fw-medium">@m.AdSoyad</div>
+                                <a href="mailto:@m.Eposta"
+                                   style="color:#1b4332;font-size:12px">@m.Eposta</a>
+                            </div>
+                            <div class="col-md-1">
+                                <span class="badge rounded-pill"
+                                      style="background:#d8f3dc;color:#1b4332">
+                                    @m.Konu
+                                </span>
+                            </div>
+                            <div class="col-md-5">
+                                <p class="mb-0" style="font-size:14px">@m.Mesaj</p>
+                            </div>
+                            <div class="col-md-2 d-flex gap-2 flex-wrap">
+                                @if (!m.Okundu)
+                                {
+                                    <form method="post" asp-page-handler="Okundu">
+                                        <input type="hidden" name="id" value="@m.Id" />
+                                        <button class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-check2"></i> Okundu
+                                        </button>
+                                    </form>
+                                }
+                                <form method="post" asp-page-handler="Sil"
+                                      onsubmit="return confirm('Silinsin mi?')">
+                                    <input type="hidden" name="id" value="@m.Id" />
+                                    <button class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+
+@if (Model.AktifTab == "loglar")
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Kullanıcı</th>
+                        <th>İşlem</th>
+                        <th>IP Adresi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var l in Model.Loglar)
+                    {
+                        <tr>
+                            <td class="text-muted small">
+                                @l.Tarih.ToString("dd.MM.yyyy HH:mm:ss")
+                            </td>
+                            <td class="fw-medium">@l.KullaniciAdi</td>
+                            <td>
+                                <span class="badge @(l.IslemTuru == "Giris" ? "bg-success" : "bg-secondary")">
+                                    @(l.IslemTuru == "Giris" ? "🟢 Giriş" : "🔴 Çıkış")
+                                </span>
+                            </td>
+                            <td class="text-muted small">@l.IpAdresi</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@if (Model.AktifTab == "kullanicilar")
+{
+    <div class="row g-3">
+        @foreach (var u in Model.Kullanicilar)
+        {
+            <div class="col-md-4">
+                <div class="card p-3">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <div style="width:40px;height:40px;background:#1b4332;
+                            border-radius:50%;display:flex;align-items:center;
+                            justify-content:center;color:#fff;font-weight:600">
+                            @(u.UserName?.Substring(0, 1).ToUpper() ?? "?")
+                        </div>
+                        <div>
+                            <div class="fw-bold">@u.UserName</div>
+                            <div class="text-muted small">@u.Email</div>
+                        </div>
+                    </div>
+                    <a href="/Admin/Mesajlar?userId=@u.Id"
+                           class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-eye me-1"></i>Verileri İncele
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (Model.AktifTab == "kullanici" && Model.SeciliUserId != null)
+{
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a href="/Admin/Mesajlar?tab=kullanicilar"
+           class="btn btn-outline-secondary btn-sm">← Geri</a>
+        <h5 class="fw-bold mb-0">
+             @Model.SeciliAd — Kullanıcı Detayı
+        </h5>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h6 class="fw-bold mb-3">
+                     Son Antrenmanlar (@Model.KullaniciAntrenmanlar.Count)
+                </h6>
+                @if (!Model.KullaniciAntrenmanlar.Any())
+                {
+                    <p class="text-muted small">Antrenman yok.</p>
+                }
+                else
+                {
+                    @foreach (var a in Model.KullaniciAntrenmanlar)
+                    {
+                        <div class="d-flex justify-content-between py-1
+                            border-bottom align-items-center">
+                            <div>
+                                <div class="fw-medium" style="font-size:13px">@a.Ad</div>
+                                <div class="text-muted small">
+                                    @a.Tarih.ToString("dd.MM.yyyy") ·
+                                    @a.Egzersizler.Count egzersiz ·
+                                    @a.SureDakika dk
+                                </div>
+                            </div>
+                            <span style="color:#e76f51;font-size:12px;font-weight:500">
+                                 @a.Egzersizler.Sum(e => e.YakilanKalori) kcal
+                            </span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h6 class="fw-bold mb-3">
+                     Son Yemek Kayıtları (@Model.KullaniciYemekler.Count)
+                </h6>
+                @if (!Model.KullaniciYemekler.Any())
+                {
+                    <p class="text-muted small">Yemek kaydı yok.</p>
+                }
+                else
+                {
+                    @foreach (var y in Model.KullaniciYemekler)
+                    {
+                        <div class="d-flex justify-content-between py-1
+                            border-bottom align-items-center">
+                            <div>
+                                <div class="fw-medium" style="font-size:13px">
+                                    @y.YemekAdi
+                                </div>
+                                <div class="text-muted small">
+                                    @y.Tarih.ToString("dd.MM.yyyy") · @y.OgunTuru
+                                </div>
+                                @if (!string.IsNullOrEmpty(y.Uyari))
+                                {
+                                    <div style="font-size:11px;color:#e76f51">@y.Uyari</div>
+                                }
+                            </div>
+                            <span style="color:#1b4332;font-size:12px;font-weight:500">
+                                ~@y.MLKaloriTahmini kcal
+                            </span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card p-3">
+                <h6 class="fw-bold mb-3">
+                     Kilo Gelişimi (@Model.KullaniciGelisim.Count kayıt)
+                </h6>
+                @if (!Model.KullaniciGelisim.Any())
+                {
+                    <p class="text-muted small">Gelişim kaydı yok.</p>
+                }
+                else
+                {
+                    <div class="row">
+                        @foreach (var g in Model.KullaniciGelisim)
+                        {
+                            <div class="col-md-2 col-4 mb-2">
+                                <div class="card p-2 text-center" style="background:#f0fdf4">
+                                    <div class="fw-bold" style="color:#1b4332">@g.Kilo kg</div>
+                                    <div class="text-muted" style="font-size:11px">
+                                        @g.Tarih.ToString("dd.MM")
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}

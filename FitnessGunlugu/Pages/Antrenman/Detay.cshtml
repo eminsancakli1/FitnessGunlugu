@@ -1,0 +1,387 @@
+﻿@page "{id:int}"
+@model FitnessGunlugu.Pages.Antrenman.DetayModel
+@{
+    ViewData["Title"] = "Antrenman Detayı";
+}
+
+@if (TempData["Basarili"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Basarili"]
+        <button class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex align-items-center gap-3 mb-4">
+    <a href="/Antrenman/Liste" class="btn btn-outline-secondary btn-sm">← Geri</a>
+    <h4 class="fw-bold mb-0">@Model.Antrenman.Ad</h4>
+    <span class="text-muted small ms-auto">
+        @Model.Antrenman.Tarih.ToString("dd MMMM yyyy",
+            new System.Globalization.CultureInfo("tr-TR"))
+        · @Model.Antrenman.SureDakika dk
+    </span>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Antrenman.Notlar))
+{
+    <div class="alert alert-light border mb-3">
+        <i class="bi bi-sticky me-2"></i>@Model.Antrenman.Notlar
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Hareketler</h5>
+                @if (Model.ToplamYakilanKalori > 0)
+                {
+                    <span style="color:#e76f51;font-weight:600">
+                         Toplam: @Model.ToplamYakilanKalori kcal
+                    </span>
+                }
+            </div>
+
+            @if (!Model.Antrenman.Egzersizler.Any())
+            {
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-list-ul" style="font-size:36px"></i>
+                    <p class="mt-2 small">Henüz hareket eklenmedi.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Hareket</th>
+                                <th>Kas</th>
+                                <th>Set×Tekrar</th>
+                                <th>Ağırlık</th>
+                                <th>Form</th>
+                                <th>Kalori</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in Model.Antrenman.Egzersizler)
+                            {
+                                <tr>
+                                    <td class="fw-medium">@e.EgzersizAdi</td>
+                                    <td>
+                                        <span class="badge rounded-pill"
+                                              style="background:#d8f3dc;color:#1b4332">
+                                            @e.KasGrubu
+                                        </span>
+                                    </td>
+                                    <td>@e.SetSayisi × @e.TekrarSayisi</td>
+                                    <td>
+                                        @(e.AgirlikKg > 0
+                                            ? $"{Math.Round(e.AgirlikKg, 1)} kg"
+                                            : "Vücut ağırlığı")
+                                    </td>
+                                    <td>
+                                        <span class="badge @(e.Form == "Tam" ? "bg-success" : "bg-warning text-dark")">
+                                            @e.Form
+                                        </span>
+                                    </td>
+                                    <td style="color:#e76f51;font-weight:500">
+                                        @(e.YakilanKalori > 0 ? $"🔥 {e.YakilanKalori} kcal" : "—")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <!-- Hareket Ekle -->
+        <div class="card p-4">
+            <h6 class="fw-bold mb-3">+ Hareket Ekle</h6>
+
+            <div class="mb-3">
+                <label class="form-label text-muted small">Kas Grubuna Göre Hareket Seç</label>
+                <div class="d-flex gap-2 flex-wrap mb-2">
+                    @foreach (var kas in new[] { "Göğüs", "Sırt", "Omuz", "Bacak", "Kol", "Core", "Kardiyo", "Tüm Vücut" })
+                    {
+                        <button type="button"
+                                class="btn btn-sm btn-outline-secondary kas-btn"
+                                onclick="kasFiltrele('@kas')"
+                                data-kas="@kas">
+                            @kas
+                        </button>
+                    }
+                </div>
+
+                <div id="egzersizOneriListesi" class="mb-3" style="display:none">
+                    <div class="card border-0"
+                         style="background:#f0fdf4;max-height:260px;overflow-y:auto">
+                        <div id="oneriIcerigi" class="p-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <form method="post" asp-route-id="@Model.Antrenman.Id">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label text-muted small mb-1">Hareket Adı</label>
+                        <input asp-for="YeniEgzersiz.EgzersizAdi" id="egzersizAdi"
+                               class="form-control form-control-sm"
+                               placeholder="Hareket adı" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label text-muted small mb-1">Kas Grubu</label>
+                        <select asp-for="YeniEgzersiz.KasGrubu" id="kasGrubu"
+                                class="form-select form-select-sm">
+                            <option>Göğüs</option>
+                            <option>Sırt</option>
+                            <option>Omuz</option>
+                            <option>Bacak</option>
+                            <option>Kol</option>
+                            <option>Core</option>
+                            <option>Kardiyo</option>
+                            <option>Tüm Vücut</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label text-muted small mb-1">Set</label>
+                        <input asp-for="YeniEgzersiz.SetSayisi" id="setSayisi"
+                               class="form-control form-control-sm"
+                               type="number" min="1" value="3" required />
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label text-muted small mb-1">Tekrar</label>
+                        <input asp-for="YeniEgzersiz.TekrarSayisi" id="tekrarSayisi"
+                               class="form-control form-control-sm"
+                               type="number" min="1" value="10" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label text-muted small mb-1">Ağırlık (kg)</label>
+                        <input asp-for="YeniEgzersiz.AgirlikKg" id="agirlikKg"
+                               class="form-control form-control-sm"
+                               type="number" step="0.5" min="0" placeholder="0" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label text-muted small mb-1">Form</label>
+                        <select asp-for="YeniEgzersiz.Form" class="form-select form-select-sm">
+                            <option value="Tam">Tam</option>
+                            <option value="Kısmi">Kısmi</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1">
+                        <button type="submit" class="btn btn-sm btn-primary w-100">
+                            Ekle
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card p-3 mb-3" style="background:#f0fdf4">
+            <h6 class="fw-bold mb-2" style="color:#1b4332">Antrenman Özeti</h6>
+            <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-muted small">Toplam Hareket</span>
+                <span class="fw-medium">@Model.Antrenman.Egzersizler.Count</span>
+            </div>
+            <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-muted small">Toplam Set</span>
+                <span class="fw-medium">
+                    @Model.Antrenman.Egzersizler.Sum(e => e.SetSayisi)
+                </span>
+            </div>
+            <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-muted small">Toplam Kaldırılan</span>
+                <span class="fw-medium">
+                    @Model.Antrenman.Egzersizler.Sum(e => e.ToplamAgirlik).ToString("N0") kg
+                </span>
+            </div>
+            <div class="d-flex justify-content-between py-1">
+                <span class="text-muted small">Yakılan Kalori</span>
+                <span class="fw-medium" style="color:#e76f51">
+                     @Model.ToplamYakilanKalori kcal
+                </span>
+            </div>
+        </div>
+
+        <form method="post" asp-page-handler="Sil"
+              asp-route-id="@Model.Antrenman.Id"
+              onsubmit="return confirm('Bu antrenman silinsin mi?')">
+            <button class="btn btn-outline-danger w-100 btn-sm">
+                <i class="bi bi-trash me-1"></i>Antrenmanı Sil
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Her kas grubunda çok sayıda egzersiz — kalori katsayısı da var
+        const egzersizVerisi = {
+            "Göğüs": [
+                { ad:"Bench Press",          kas:"Göğüs",  set:4, tekrar:8,  kat:0.055 },
+                { ad:"Incline Bench Press",  kas:"Göğüs",  set:4, tekrar:8,  kat:0.052 },
+                { ad:"Decline Bench Press",  kas:"Göğüs",  set:3, tekrar:10, kat:0.050 },
+                { ad:"Dumbbell Flyes",       kas:"Göğüs",  set:3, tekrar:12, kat:0.040 },
+                { ad:"Cable Crossover",      kas:"Göğüs",  set:3, tekrar:15, kat:0.038 },
+                { ad:"Push-up",              kas:"Göğüs",  set:4, tekrar:20, kat:0.045 },
+                { ad:"Chest Dip",            kas:"Göğüs",  set:3, tekrar:12, kat:0.048 },
+                { ad:"Pec Deck Machine",     kas:"Göğüs",  set:3, tekrar:12, kat:0.038 },
+                { ad:"Svend Press",          kas:"Göğüs",  set:3, tekrar:15, kat:0.035 },
+                { ad:"Landmine Press",       kas:"Göğüs",  set:3, tekrar:10, kat:0.045 },
+            ],
+            "Sırt": [
+                { ad:"Pull-up",              kas:"Sırt",   set:4, tekrar:8,  kat:0.060 },
+                { ad:"Lat Pulldown",         kas:"Sırt",   set:4, tekrar:10, kat:0.055 },
+                { ad:"Bent Over Row",        kas:"Sırt",   set:4, tekrar:8,  kat:0.058 },
+                { ad:"Dumbbell Row",         kas:"Sırt",   set:3, tekrar:10, kat:0.050 },
+                { ad:"Deadlift",             kas:"Sırt",   set:4, tekrar:5,  kat:0.085 },
+                { ad:"Seated Cable Row",     kas:"Sırt",   set:3, tekrar:12, kat:0.052 },
+                { ad:"T-Bar Row",            kas:"Sırt",   set:3, tekrar:10, kat:0.057 },
+                { ad:"Face Pull",            kas:"Sırt",   set:3, tekrar:15, kat:0.040 },
+                { ad:"Rack Pull",            kas:"Sırt",   set:3, tekrar:6,  kat:0.080 },
+                { ad:"Meadows Row",          kas:"Sırt",   set:3, tekrar:10, kat:0.055 },
+                { ad:"Chest Supported Row",  kas:"Sırt",   set:3, tekrar:12, kat:0.052 },
+                { ad:"Straight Arm Pulldown",kas:"Sırt",   set:3, tekrar:15, kat:0.042 },
+            ],
+            "Omuz": [
+                { ad:"Overhead Press",       kas:"Omuz",   set:4, tekrar:8,  kat:0.055 },
+                { ad:"Dumbbell Press",       kas:"Omuz",   set:3, tekrar:10, kat:0.050 },
+                { ad:"Lateral Raise",        kas:"Omuz",   set:4, tekrar:15, kat:0.035 },
+                { ad:"Front Raise",          kas:"Omuz",   set:3, tekrar:12, kat:0.032 },
+                { ad:"Rear Delt Flyes",      kas:"Omuz",   set:3, tekrar:15, kat:0.030 },
+                { ad:"Arnold Press",         kas:"Omuz",   set:3, tekrar:10, kat:0.052 },
+                { ad:"Upright Row",          kas:"Omuz",   set:3, tekrar:12, kat:0.045 },
+                { ad:"Shrugs",               kas:"Omuz",   set:4, tekrar:15, kat:0.035 },
+                { ad:"Cable Lateral Raise",  kas:"Omuz",   set:3, tekrar:15, kat:0.033 },
+                { ad:"Machine Shoulder Press",kas:"Omuz",  set:3, tekrar:12, kat:0.048 },
+                { ad:"Push Press",           kas:"Omuz",   set:3, tekrar:8,  kat:0.060 },
+            ],
+            "Bacak": [
+                { ad:"Squat",                kas:"Bacak",  set:4, tekrar:8,  kat:0.085 },
+                { ad:"Front Squat",          kas:"Bacak",  set:3, tekrar:8,  kat:0.082 },
+                { ad:"Romanian Deadlift",    kas:"Bacak",  set:3, tekrar:10, kat:0.075 },
+                { ad:"Leg Press",            kas:"Bacak",  set:4, tekrar:12, kat:0.065 },
+                { ad:"Leg Extension",        kas:"Bacak",  set:3, tekrar:15, kat:0.045 },
+                { ad:"Leg Curl",             kas:"Bacak",  set:3, tekrar:12, kat:0.045 },
+                { ad:"Hip Thrust",           kas:"Bacak",  set:4, tekrar:12, kat:0.060 },
+                { ad:"Bulgarian Split Squat",kas:"Bacak",  set:3, tekrar:10, kat:0.078 },
+                { ad:"Calf Raises",          kas:"Bacak",  set:4, tekrar:20, kat:0.030 },
+                { ad:"Sumo Deadlift",        kas:"Bacak",  set:3, tekrar:8,  kat:0.080 },
+                { ad:"Glute Kickback",       kas:"Bacak",  set:3, tekrar:15, kat:0.035 },
+                { ad:"Hack Squat",           kas:"Bacak",  set:3, tekrar:10, kat:0.075 },
+                { ad:"Walking Lunges",       kas:"Bacak",  set:3, tekrar:12, kat:0.070 },
+                { ad:"Good Morning",         kas:"Bacak",  set:3, tekrar:10, kat:0.055 },
+                { ad:"Step Up",              kas:"Bacak",  set:3, tekrar:12, kat:0.065 },
+            ],
+            "Kol": [
+                { ad:"Bicep Curl",           kas:"Kol",    set:3, tekrar:12, kat:0.040 },
+                { ad:"Barbell Curl",         kas:"Kol",    set:4, tekrar:10, kat:0.042 },
+                { ad:"Hammer Curl",          kas:"Kol",    set:3, tekrar:12, kat:0.040 },
+                { ad:"Preacher Curl",        kas:"Kol",    set:3, tekrar:10, kat:0.038 },
+                { ad:"Concentration Curl",   kas:"Kol",    set:3, tekrar:12, kat:0.037 },
+                { ad:"Cable Curl",           kas:"Kol",    set:3, tekrar:15, kat:0.038 },
+                { ad:"Tricep Pushdown",      kas:"Kol",    set:3, tekrar:15, kat:0.040 },
+                { ad:"Skull Crusher",        kas:"Kol",    set:3, tekrar:10, kat:0.042 },
+                { ad:"Overhead Tricep Ext",  kas:"Kol",    set:3, tekrar:12, kat:0.038 },
+                { ad:"Tricep Dip",           kas:"Kol",    set:3, tekrar:12, kat:0.040 },
+                { ad:"Close Grip Bench",     kas:"Kol",    set:3, tekrar:10, kat:0.045 },
+                { ad:"Reverse Curl",         kas:"Kol",    set:3, tekrar:12, kat:0.037 },
+                { ad:"Wrist Curl",           kas:"Kol",    set:3, tekrar:20, kat:0.025 },
+            ],
+            "Core": [
+                { ad:"Plank",                kas:"Core",   set:3, tekrar:1,  kat:0.030 },
+                { ad:"Side Plank",           kas:"Core",   set:3, tekrar:1,  kat:0.028 },
+                { ad:"Crunch",               kas:"Core",   set:3, tekrar:20, kat:0.035 },
+                { ad:"Leg Raises",           kas:"Core",   set:3, tekrar:15, kat:0.038 },
+                { ad:"Russian Twist",        kas:"Core",   set:3, tekrar:20, kat:0.040 },
+                { ad:"Ab Wheel Rollout",     kas:"Core",   set:3, tekrar:12, kat:0.045 },
+                { ad:"Mountain Climbers",    kas:"Core",   set:3, tekrar:30, kat:0.065 },
+                { ad:"Cable Crunch",         kas:"Core",   set:3, tekrar:15, kat:0.038 },
+                { ad:"Hanging Knee Raise",   kas:"Core",   set:3, tekrar:15, kat:0.042 },
+                { ad:"Bicycle Crunch",       kas:"Core",   set:3, tekrar:20, kat:0.040 },
+                { ad:"Dead Bug",             kas:"Core",   set:3, tekrar:12, kat:0.032 },
+                { ad:"V-Up",                 kas:"Core",   set:3, tekrar:15, kat:0.042 },
+                { ad:"Dragon Flag",          kas:"Core",   set:3, tekrar:8,  kat:0.050 },
+                { ad:"Hollow Hold",          kas:"Core",   set:3, tekrar:1,  kat:0.030 },
+                { ad:"Windshield Wipers",    kas:"Core",   set:3, tekrar:10, kat:0.045 },
+            ],
+            "Kardiyo": [
+                { ad:"Running",              kas:"Kardiyo",set:1, tekrar:1,  kat:0.120 },
+                { ad:"Cycling",              kas:"Kardiyo",set:1, tekrar:1,  kat:0.090 },
+                { ad:"Jump Rope",            kas:"Kardiyo",set:5, tekrar:1,  kat:0.130 },
+                { ad:"Rowing Machine",       kas:"Kardiyo",set:1, tekrar:1,  kat:0.110 },
+                { ad:"Burpees",              kas:"Kardiyo",set:4, tekrar:15, kat:0.125 },
+                { ad:"Box Jumps",            kas:"Kardiyo",set:4, tekrar:10, kat:0.105 },
+                { ad:"Battle Ropes",         kas:"Kardiyo",set:5, tekrar:1,  kat:0.115 },
+                { ad:"Stair Climbing",       kas:"Kardiyo",set:1, tekrar:1,  kat:0.095 },
+                { ad:"Swimming",             kas:"Kardiyo",set:1, tekrar:1,  kat:0.100 },
+                { ad:"Elliptical",           kas:"Kardiyo",set:1, tekrar:1,  kat:0.085 },
+                { ad:"Sprint Intervals",     kas:"Kardiyo",set:8, tekrar:1,  kat:0.140 },
+                { ad:"Jumping Jacks",        kas:"Kardiyo",set:4, tekrar:30, kat:0.080 },
+                { ad:"High Knees",           kas:"Kardiyo",set:4, tekrar:30, kat:0.090 },
+                { ad:"Assault Bike",         kas:"Kardiyo",set:1, tekrar:1,  kat:0.120 },
+            ],
+            "Tüm Vücut": [
+                { ad:"Clean and Press",      kas:"Tüm Vücut",set:4, tekrar:6,  kat:0.095 },
+                { ad:"Kettlebell Swing",     kas:"Tüm Vücut",set:4, tekrar:15, kat:0.090 },
+                { ad:"TRX Row",              kas:"Tüm Vücut",set:3, tekrar:12, kat:0.055 },
+                { ad:"Farmers Walk",         kas:"Tüm Vücut",set:4, tekrar:1,  kat:0.070 },
+                { ad:"Sled Push",            kas:"Tüm Vücut",set:4, tekrar:1,  kat:0.100 },
+                { ad:"Medicine Ball Slam",   kas:"Tüm Vücut",set:4, tekrar:12, kat:0.085 },
+                { ad:"Thruster",             kas:"Tüm Vücut",set:4, tekrar:10, kat:0.095 },
+                { ad:"Man Maker",            kas:"Tüm Vücut",set:3, tekrar:8,  kat:0.100 },
+                { ad:"Devil Press",          kas:"Tüm Vücut",set:3, tekrar:10, kat:0.105 },
+                { ad:"Turkish Get-Up",       kas:"Tüm Vücut",set:3, tekrar:5,  kat:0.080 },
+                { ad:"Bear Complex",         kas:"Tüm Vücut",set:4, tekrar:5,  kat:0.110 },
+            ]
+        };
+
+        function kasFiltrele(kas) {
+            document.querySelectorAll('.kas-btn').forEach(b => {
+                b.classList.toggle('btn-secondary',       b.dataset.kas === kas);
+                b.classList.toggle('btn-outline-secondary', b.dataset.kas !== kas);
+            });
+
+            const liste = egzersizVerisi[kas] || [];
+            const div   = document.getElementById('oneriIcerigi');
+
+            div.innerHTML = liste.map(e => {
+                // Tahmini kalori: kat * set * tekrar * 60 (varsayılan ağırlık)
+                const tahminiKcal = Math.round(e.kat * e.set * e.tekrar * 60);
+                return `
+                <div class="d-flex justify-content-between align-items-center p-2 rounded mb-1"
+                     style="cursor:pointer;background:#fff;transition:background .15s"
+                     onmouseover="this.style.background='#d8f3dc'"
+                     onmouseout="this.style.background='#fff'"
+                     onclick="egzersizSec('${e.ad}','${e.kas}',${e.set},${e.tekrar})">
+                    <div>
+                        <span class="fw-medium" style="font-size:13px">${e.ad}</span>
+                        <span class="text-muted ms-2" style="font-size:11px">${e.kas}</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span style="font-size:11px;color:#e76f51">🔥 ~${tahminiKcal} kcal</span>
+                        <span class="text-muted" style="font-size:11px">${e.set}×${e.tekrar}</span>
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('egzersizOneriListesi').style.display = '';
+        }
+
+        function egzersizSec(ad, kas, set, tekrar) {
+            document.getElementById('egzersizAdi').value    = ad;
+            document.getElementById('kasGrubu').value       = kas;
+            document.getElementById('setSayisi').value      = set;
+            document.getElementById('tekrarSayisi').value   = tekrar;
+            document.getElementById('egzersizOneriListesi').style.display = 'none';
+            document.querySelectorAll('.kas-btn').forEach(b => {
+                b.classList.remove('btn-secondary');
+                b.classList.add('btn-outline-secondary');
+            });
+            document.getElementById('agirlikKg').focus();
+        }
+    </script>
+}

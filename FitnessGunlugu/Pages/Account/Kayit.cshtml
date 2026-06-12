@@ -1,0 +1,61 @@
+﻿@page
+@model FitnessGunlugu.Pages.Account.KayitModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Kayıt – Fitness Günlüğü</title>
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+    <style>
+        body{background:#f5f5f0;display:flex;align-items:center;
+             justify-content:center;min-height:100vh}
+        .box{background:#fff;border-radius:16px;padding:2rem;
+             width:100%;max-width:400px;
+             box-shadow:0 2px 12px rgba(0,0,0,.08)}
+        .btn-primary{background:#1b4332;border-color:#1b4332}
+        .btn-primary:hover{background:#2d6a4f}
+    </style>
+</head>
+<body>
+<div class="box">
+    <div style="text-align:center;font-size:20px;font-weight:700;
+                color:#1b4332;margin-bottom:1.5rem">
+         Fitness Günlüğü
+    </div>
+    <h5 class="text-center fw-bold mb-4">Kayıt Ol</h5>
+
+    @if (Model.Hata != null)
+    {
+        <div class="alert alert-danger py-2 small">@Model.Hata</div>
+    }
+
+    <form method="post">
+        <div class="mb-3">
+            <label class="form-label fw-medium">Kullanıcı adı</label>
+            <input asp-for="KullaniciAdi" class="form-control" required/>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-medium">Şifre</label>
+            <input asp-for="Sifre" type="password"
+                   class="form-control" placeholder="En az 6 karakter" required/>
+        </div>
+        <div class="mb-4">
+            <label class="form-label fw-medium">Şifre tekrar</label>
+            <input asp-for="SifreTekrar" type="password"
+                   class="form-control" required/>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Kayıt Ol</button>
+    </form>
+    <p class="text-center text-muted small mt-3">
+        Zaten hesabın var mı?
+        <a href="/Account/Giris" style="color:#1b4332;text-decoration:none">
+            Giriş yap
+        </a>
+    </p>
+</div>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+﻿@page
+@model FitnessGunlugu.Pages.Profil.IndexModel
+@{
+    ViewData["Title"] = "Profil ve Sağlık";
+}
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card p-4 shadow-sm" style="border-radius:12px; border:none;">
+            <h5 class="fw-bold mb-4">Kişisel Bilgiler & Hedefler</h5>
+
+            @if (TempData["Basarili"] != null)
+            {
+                <div class="alert alert-success py-2">@TempData["Basarili"]</div>
+            }
+
+            <form method="post">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small mb-1">Ad Soyad</label>
+                        <input asp-for="KullaniciProfil.AdSoyad" class="form-control" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted small mb-1">Yaş</label>
+                        <input asp-for="KullaniciProfil.Yas" type="number" class="form-control" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted small mb-1">Cinsiyet</label>
+                        <select asp-for="KullaniciProfil.Cinsiyet" class="form-select">
+                            <option value="Erkek">Erkek</option>
+                            <option value="Kadın">Kadın</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small mb-1">Boy (cm)</label>
+                        <input asp-for="KullaniciProfil.Boy" type="number" step="0.1"
+                               class="form-control" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small mb-1">Kilo (kg)</label>
+                        <input asp-for="KullaniciProfil.Kilo" type="number" step="0.1"
+                               class="form-control" required />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small mb-1">Günlük Hareket</label>
+                        <select asp-for="KullaniciProfil.AktiviteSeviyesi" class="form-select">
+                            <option value="Sedanter">Masa Başı (Çok Az)</option>
+                            <option value="Az aktif">Az Aktif (Hafif)</option>
+                            <option value="Orta">Orta Aktif (Düzenli)</option>
+                            <option value="Çok aktif">Çok Aktif (Ağır)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small mb-1">Amacın Ne?</label>
+                        <select asp-for="KullaniciProfil.Hedef" class="form-select">
+                            <option value="Kilo vermek">Kilo Vermek</option>
+                            <option value="Formda kalmak">Mevcut Formu Korumak</option>
+                            <option value="Kas geliştirme">Hacim / Kas Geliştirmek</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small mb-1">Odak Bölgesi</label>
+                        <select asp-for="KullaniciProfil.HedefBolgeler" class="form-select">
+                            <option value="Tüm Vücut">Tüm Vücut (Full Body)</option>
+                            <option value="Üst Vücut">Üst Vücut (Göğüs/Sırt/Kol)</option>
+                            <option value="Alt Vücut">Alt Vücut (Bacak/Kalça)</option>
+                            <option value="Karın">Core & Karın</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn w-100 py-2"
+                        style="background:#1b4332;color:white">
+                    Bilgileri Kaydet ve Hesapla
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <!-- VKİ ve Kalori Analizi -->
+        <div class="card p-4 shadow-sm mb-4"
+             style="border-radius:12px; border:none; background:#d8f3dc;">
+            <h5 class="fw-bold mb-3" style="color:#1b4332">Fiziksel Analizin</h5>
+            <div class="d-flex justify-content-between mb-2 border-bottom pb-2
+                border-success border-opacity-25">
+                <span class="text-muted">Vücut Kitle İndeksi (VKİ):</span>
+                <span class="fw-bold">
+                    @Model.KullaniciProfil.VKI
+                    <span class="badge ms-1"
+                          style="background:@(Model.KullaniciProfil.VKIKategori == "Normal"
+                                                                                ? "#1b4332"
+                                                                                : Model.KullaniciProfil.VKIKategori == "Zayıf"
+                                                                                ? "#f4a261" : "#e76f51");color:#fff">
+                        @Model.KullaniciProfil.VKIKategori
+                    </span>
+                </span>
+            </div>
+            <div class="d-flex justify-content-between mb-2 border-bottom pb-2
+                border-success border-opacity-25">
+                <span class="text-muted">Günlük Almanız Gereken:</span>
+                <span class="fw-bold text-success">
+                    @Model.KullaniciProfil.GunlukKaloriHedefi kcal
+                </span>
+            </div>
+
+            @if (Model.KullaniciProfil.VKI > 0)
+            {
+                <div class="mt-2 p-2 rounded" style="background:rgba(255,255,255,.6);font-size:12px">
+                    <i class="bi bi-robot me-1"></i>
+                    <strong>ML Analizi:</strong> @Model.VkiMesaji
+                    @if (!string.IsNullOrEmpty(Model.OnerHedef))
+                    {
+                        <span class="ms-1 badge bg-success">→ @Model.OnerHedef</span>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Öneriler kısmı -->
+        <div class="card p-4 shadow-sm" style="border-radius:12px; border:none;">
+            <h5 class="fw-bold mb-3">Senin İçin Öneriler 💡</h5>
+
+            @if (Model.KullaniciProfil.VKI >= 25)
+            {
+                <div class="mb-3 p-3 rounded" style="background:#fff3cd">
+                    <span class="badge bg-warning text-dark mb-2">⚠️ VKİ Uyarısı</span>
+                    <p class="small mb-0">
+                        VKİ değerin (<strong>@Model.KullaniciProfil.VKI</strong>) normalin üzerinde.
+                        Kardiyo ağırlıklı antrenmanlar ve kalori açığı oluşturan beslenme öncelikli hedefin olmalı.
+                    </p>
+                </div>
+            }
+            else if (Model.KullaniciProfil.VKI > 0 && Model.KullaniciProfil.VKI < 18.5)
+            {
+                <div class="mb-3 p-3 rounded" style="background:#cff4fc">
+                    <span class="badge bg-info text-dark mb-2">⚠️ Düşük VKİ</span>
+                    <p class="small mb-0">
+                        VKİ değerin (<strong>@Model.KullaniciProfil.VKI</strong>) normal altında.
+                        Kalori fazlası ve protein ağırlıklı beslenme ile kas kütlesi kazanmaya odaklan.
+                    </p>
+                </div>
+            }
+
+            @if (Model.KullaniciProfil.Hedef == "Kilo vermek")
+            {
+                <div class="mb-3">
+                    <span class="badge bg-danger mb-2">Diyet & Kardiyo</span>
+                    <ul class="small text-muted mb-0 ps-3">
+                        <li>Günlük @(Model.KullaniciProfil.GunlukKaloriHedefi) kcal hedefini geç.</li>
+                        <li>Antrenman sonlarına 15–20 dk tempolu yürüyüş ekle.</li>
+                        <li>Karbonhidratı azalt, proteini yüksek tut (vücut ağırlığının ×1.8g).</li>
+                        <li>Günde en az 8.000 adım atmayı hedefle.</li>
+                    </ul>
+                </div>
+            }
+            else if (Model.KullaniciProfil.Hedef == "Kas geliştirme")
+            {
+                <div class="mb-3">
+                    <span class="badge bg-success mb-2">Hacim (Bulking)</span>
+                    <ul class="small text-muted mb-0 ps-3">
+                        <li>Günlük @(Model.KullaniciProfil.GunlukKaloriHedefi) kcal hedefini geç.</li>
+                        <li>Antrenmanlarda "Tükenişe (Failure)" gitmeye odaklan.</li>
+                        <li>Set aralarında 90–120 saniye dinlen.</li>
+                        <li>Uyku kalitesi ve protein alımı (×2.2g/kg) kritik önem taşıyor.</li>
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <div class="mb-3">
+                    <span class="badge bg-secondary mb-2">Form Koruma</span>
+                    <ul class="small text-muted mb-0 ps-3">
+                        <li>Haftada 3–4 antrenman yeterli.</li>
+                        <li>Kardiyo ve ağırlık antrenmanını dengeli dağıt.</li>
+                        <li>Günlük @(Model.KullaniciProfil.GunlukKaloriHedefi) kcal civarında kal.</li>
+                    </ul>
+                </div>
+            }
+
+            @if (Model.KullaniciProfil.HedefBolgeler == "Üst Vücut")
+            {
+                <div class="mb-3 p-2 rounded" style="background:#f0fdf4">
+                    <p class="small fw-medium mb-1"> Önerilen Hareketler (Üst Vücut):</p>
+                    <div class="small text-muted">
+                        Bench Press · Lat Pulldown · Overhead Press · Bicep Curl · Tricep Pushdown
+                    </div>
+                </div>
+            }
+            else if (Model.KullaniciProfil.HedefBolgeler == "Alt Vücut")
+            {
+                <div class="mb-3 p-2 rounded" style="background:#f0fdf4">
+                    <p class="small fw-medium mb-1"> Önerilen Hareketler (Alt Vücut):</p>
+                    <div class="small text-muted">
+                        Squat · Romanian Deadlift · Leg Press · Hip Thrust · Calf Raises
+                    </div>
+                </div>
+            }
+            else if (Model.KullaniciProfil.HedefBolgeler == "Karın")
+            {
+                <div class="mb-3 p2 rounded" style="background:#f0fdf4">
+                    <p class="small fw-medium mb-1"> Önerilen Hareketler (Core):</p>
+                    <div class="small text-muted">
+                        Plank · Crunch · Leg Raises · Hanging Knee Raise
+                    </div>
+                </div>
+            }
+
+            <div class="row g-2 mt-3 pt-3 border-top">
+                <div class="col-6">
+                    <a href="/Antrenman/Olustur"
+                           class="btn btn-sm w-100 fw-bold py-2"
+                           style="background:#52b788;color:#1b4332;">
+                         Antrenman Başlat
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="/Diyet"
+                           class="btn btn-sm w-100 fw-bold py-2 btn-outline-success">
+                         Diyet Planım
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

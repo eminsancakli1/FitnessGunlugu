@@ -1,0 +1,41 @@
+﻿@page
+@model FitnessGunlugu.Pages.Antrenman.DuzenleModel
+@{
+    ViewData["Title"] = "Antrenman Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <a href="/Antrenman/Liste" class="btn btn-outline-secondary btn-sm">← Geri</a>
+            <h4 class="fw-bold mb-0">Antrenman Düzenle</h4>
+        </div>
+        <div class="card p-4">
+            <form method="post">
+                <input type="hidden" asp-for="Antrenman.Id" />
+                <div class="mb-3">
+                    <label class="form-label fw-medium">Antrenman adı</label>
+                    <input asp-for="Antrenman.Ad" class="form-control" required />
+                    <span asp-validation-for="Antrenman.Ad" class="text-danger small"></span>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium">Tarih</label>
+                        <input asp-for="Antrenman.Tarih" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium">Süre (dk)</label>
+                        <input asp-for="Antrenman.SureDakika" class="form-control" />
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-medium">Notlar</label>
+                    <textarea asp-for="Antrenman.Notlar" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Güncelle</button>
+                    <a href="/Antrenman/Liste" class="btn btn-outline-secondary">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div></div>

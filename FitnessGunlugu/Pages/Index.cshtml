@@ -1,0 +1,107 @@
+﻿@page
+@model FitnessGunlugu.Pages.IndexModel
+@{
+    ViewData["Title"] = "Anasayfa";
+}
+
+<div class="row mb-4">
+    <div class="col">
+        <h4 class="fw-bold">Hoş geldin! </h4>
+        <p class="text-muted mb-0">
+            @* Kullanıcıya günün tarihini Türkçe formatta (Örn: 13 Mayıs 2026, Çarşamba) gösteriyoruz *@
+            @DateTime.Now.ToString("dd MMMM yyyy, dddd",
+                new System.Globalization.CultureInfo("tr-TR"))
+        </p>
+    </div>
+</div>
+<!-- Özet İstatistik Kartları Toplam Antrenman, Bu Hafta, Yakılan Kalori -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-3 text-center"
+            @* Arka planda modelden gelen toplam antrenman sayısını yazıyoruz *@
+             style="background:#1b4332;color:#fff;border-radius:12px">
+            <div style="font-size:36px;font-weight:600">@Model.ToplamAntrenman</div>
+            <div style="font-size:13px;opacity:.8">Toplam Antrenman</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 text-center"
+             style="background:#2d6a4f;color:#fff;border-radius:12px">
+            <div style="font-size:36px;font-weight:600">@Model.BuHaftaAntrenman</div>
+            <div style="font-size:13px;opacity:.8">Bu Hafta</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 text-center"
+            @* Toplam kaloriyi binlik ayracı (N0) ile formatlayarak gösteriyoruz *@
+             style="background:#52b788;color:#1b4332;border-radius:12px">
+            <div style="font-size:36px;font-weight:600">
+                @Model.ToplamKalori.ToString("N0")
+            </div>
+            <div style="font-size:13px;opacity:.8"> kcal Yakıldı</div>
+        </div>
+    </div>
+</div>
+<!-- Hızlı İşlem Butonları -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <a href="/Antrenman/Olustur" class="btn btn-primary w-100 py-3">
+            <i class="bi bi-plus-lg me-2"></i>Yeni Antrenman Oluştur
+        </a>
+    </div>
+    <div class="col-md-6">
+        <a href="/Antrenman/Liste" class="btn btn-outline-secondary w-100 py-3">
+            <i class="bi bi-clock-history me-2"></i>Geçmiş Antrenmanlar
+        </a>
+    </div>
+</div>
+<!-- Son Eklenen Antrenmanlar Tablosu -->
+<div class="card p-4">
+    <h5 class="fw-bold mb-3">Son Antrenmanlar</h5>
+    @if (!Model.SonAntrenmanlar.Any())
+    {
+        <div class="text-center py-4 text-muted">
+            <i class="bi bi-calendar-x" style="font-size:40px"></i>
+            <p class="mt-2">Henüz antrenman kaydı yok.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Antrenman</th>
+                        <th>Tarih</th>
+                        <th>Süre</th>
+                        <th>Egzersiz</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.SonAntrenmanlar)
+                    {
+                        <tr>
+                            <td class="fw-medium">@a.Ad</td>
+                            <td>@a.Tarih.ToString("dd.MM.yyyy")</td>
+                            <td>@a.SureDakika dk</td>
+                            <td>
+                                <span class="badge rounded-pill"
+                                      style="background:#d8f3dc;color:#1b4332">
+                                    @a.Egzersizler.Count egzersiz
+                                </span>
+                            </td>
+                            <td>
+                                <!-- Detay sayfasına gitmek için ID parametresi gönderiyoruz -->
+                                <a href="/Antrenman/Detay/@a.Id"
+                                       class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

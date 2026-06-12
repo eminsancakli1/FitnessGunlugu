@@ -1,0 +1,78 @@
+﻿@page
+@model FitnessGunlugu.Pages.Account.LogoutModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Çıkış – Fitness Günlüğü</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+    <style>
+        body {
+            background: #f5f5f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 2px 12px rgba(0,0,0,.08);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="box">
+    <div style="font-size:48px;margin-bottom:1rem"></div>
+    <h5 class="fw-bold mb-2" style="color:#1b4332">Harika bir antrenman!</h5>
+    <p class="text-muted mb-1">Hesabından çıkış yapmak üzeresin.</p>
+    <p class="text-muted small mb-4">
+        Bugüne kadar harika bir ilerleme kaydediyorsun. Yarın görüşürüz!
+    </p>
+
+    <form method="post" class="mb-3">
+        <button type="submit" class="btn w-100 py-2 fw-bold"
+                style="background:#1b4332;color:#fff">
+            Çıkış Yap
+        </button>
+    </form>
+
+    <a href="/Index" class="btn btn-outline-secondary w-100 py-2">
+        Vazgeç, Devam Et
+    </a>
+
+    <div class="mt-4 pt-3 border-top">
+        <div class="row g-2 text-center">
+            <div class="col-4">
+                <a href="/Antrenman/Olustur"
+                   class="text-decoration-none text-muted small">
+                    <div style="font-size:20px">🏋️</div>
+                    <div style="font-size:11px">Antrenman</div>
+                </a>
+            </div>
+            <div class="col-4">
+                <a href="/Gelisim"
+                   class="text-decoration-none text-muted small">
+                    <div style="font-size:20px">📈</div>
+                    <div style="font-size:11px">Gelişim</div>
+                </a>
+            </div>
+            <div class="col-4">
+                <a href="/Diyet"
+                   class="text-decoration-none text-muted small">
+                    <div style="font-size:20px">🥗</div>
+                    <div style="font-size:11px">Diyet</div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

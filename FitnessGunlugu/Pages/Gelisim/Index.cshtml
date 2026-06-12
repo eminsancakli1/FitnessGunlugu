@@ -1,0 +1,221 @@
+﻿@page
+@model FitnessGunlugu.Pages.Gelisim.IndexModel
+@{
+    ViewData["Title"] = "Gelişim Takibi";
+}
+
+<div class="d-flex align-items-center gap-2 mb-1">
+    <h4 class="fw-bold mb-0">Gelişim Takibi </h4>
+</div>
+<p class="text-muted mb-4">Başlangıçtan bugüne değişimini kaydet ve analiz et.</p>
+
+@if (TempData["Basarili"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Basarili"]
+        <button class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.VkiMesaji))
+{
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-4">
+        <span style="font-size:20px"></span>
+        <div>
+            <strong>VKİ Analizi:</strong> @Model.VkiMesaji
+            @if (!string.IsNullOrEmpty(Model.OnerHedef) && Model.OnerHedef != "")
+            {
+                <span class="ms-2 badge bg-success">Önerilen Hedef: @Model.OnerHedef</span>
+            }
+        </div>
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card p-3 text-center">
+            <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.5px">Toplam Antrenman</div>
+            <div style="font-size:30px;font-weight:600;color:#1b4332">@Model.ToplamAntrenman</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 text-center">
+            <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.5px">Toplam Yakılan</div>
+            <div style="font-size:30px;font-weight:600;color:#e76f51">@Model.ToplamKalori.ToString("N0")</div>
+            <div class="text-muted small">kcal</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 text-center">
+            <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.5px">Toplam Kaldırılan</div>
+            <div style="font-size:30px;font-weight:600;color:#2d6a4f">@Model.ToplamAgirlik.ToString("N0")</div>
+            <div class="text-muted small">kg</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 text-center"
+             style="background:@(Model.KiloDegisim < 0 ? "#d8f3dc" : Model.KiloDegisim > 0 ? "#fff3cd" : "#f9f9f7")">
+            <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.5px">Kilo Değişimi</div>
+            <div style="font-size:30px;font-weight:600;
+                color:@(Model.KiloDegisim < 0 ? "#1b4332" : Model.KiloDegisim > 0 ? "#856404" : "#888")">
+                @(Model.KiloDegisim > 0 ? "+" : "")@Model.KiloDegisim.ToString("F1") kg
+            </div>
+            @if (Model.IlkKilo.HasValue)
+            {
+                <div class="text-muted small">@Model.IlkKilo.Value kg → @Model.SonKilo!.Value kg</div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (Model.MLKaloriTahmini > 0)
+{
+    <div class="card p-3 mb-4" style="border-left:4px solid #52b788;background:linear-gradient(to right,#f0fdf4,#fff)">
+        <div class="d-flex align-items-center gap-3">
+            <div style="font-size:28px"></div>
+            <div>
+                <div class="fw-bold">Makine Öğrenmesi Tahmini</div>
+                <div class="text-muted small">
+                    Son antrenman verilerine göre bir sonraki antrenmanında (tam form ile)
+                    <strong style="color:#e76f51">~@((int)Model.MLKaloriTahmini) kcal</strong>
+                    yakabileceğin tahmin ediliyor.
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card p-4 mb-3" style="background:#1b4332;color:#fff">
+            <h6 class="fw-bold mb-3">Bugün Nasılsın?</h6>
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label small" style="opacity:.8">Güncel Kilo (kg)</label>
+                    <input asp-for="Kayit.Kilo" type="number" step="0.1" class="form-control"
+                           style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff"
+                           placeholder="0" required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small" style="opacity:.8">Günün Notu (İsteğe Bağlı)</label>
+                    <input asp-for="Kayit.Not" class="form-control"
+                           style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff"
+                           placeholder="Örn: Diyet tam uyuldu." />
+                </div>
+                <button type="submit" class="btn w-100 fw-medium" style="background:#52b788;color:#fff;border:none">
+                    Kaydet
+                </button>
+            </form>
+        </div>
+
+        @if (Model.Kayitlar.Any())
+        {
+            <div class="card p-3">
+                <h6 class="fw-bold mb-3">Kilo Grafiği</h6>
+                <canvas id="kiloChart" height="120"></canvas>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-6">
+        @if (Model.AntEtiketler.Any())
+        {
+            <div class="card p-3 mb-3">
+                <h6 class="fw-bold mb-3">Antrenman Başına Kalori (son 10)</h6>
+                <canvas id="kaloriChart" height="100"></canvas>
+            </div>
+            <div class="card p-3 mb-3">
+                <h6 class="fw-bold mb-3">Toplam Kaldırılan Yük (son 10)</h6>
+                <canvas id="agirlikChart" height="100"></canvas>
+            </div>
+        }
+
+        <div class="card p-3">
+            <h6 class="fw-bold mb-3">Kilo Geçmişin (Süreç Takibi)</h6>
+            @if (Model.Kayitlar == null || Model.Kayitlar.Count == 0)
+            {
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-clipboard-data" style="font-size:36px"></i>
+                    <p class="mt-2 small">Henüz bir gelişim kaydı eklemedin.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr><th>Süreç</th><th>Kilo</th><th>Not</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var k in Model.Kayitlar.OrderByDescending(x => x.Tarih))
+                            {
+                                int gunFarki = 0;
+                                if (Model.IlkKayitTarihi.HasValue)
+                                {
+                                    gunFarki = (k.Tarih - Model.IlkKayitTarihi.Value).Days;
+                                }
+                                int hafta = (gunFarki / 7) + 1;
+                                
+                                <tr>
+                                    <td>
+                                        @k.Tarih.ToString("dd.MM.yyyy") <br />
+                                        <span class="badge bg-light text-dark border">@hafta. Hafta</span>
+                                    </td>
+                                    <td class="fw-bold text-success">@k.Kilo kg</td>
+                                    <td class="text-muted small">@k.Not</td>
+                                    <td>
+                                        <form method="post" asp-page-handler="Sil">
+                                            <input type="hidden" name="id" value="@k.Id" />
+                                            <button class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('Silinsin mi?')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const kiloE = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.KiloEtiketler));
+        const kiloV = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.KiloVeriler));
+        const antE  = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AntEtiketler));
+        const kalV  = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AntKaloriVeriler));
+        const agrV  = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AntAgirlikVeriler));
+
+        const opts = { responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:false}} };
+
+        if (kiloE.length > 0) {
+        new Chart(document.getElementById('kiloChart'), {
+        type:'line',
+        data:{ labels:kiloE, datasets:[{ data:kiloV, borderColor:'#1b4332',
+        backgroundColor:'rgba(27,67,50,0.08)', borderWidth:2, tension:0.3,
+        fill:true, pointBackgroundColor:'#52b788', pointRadius:4 }] },
+        options:opts
+        });
+        }
+        if (antE.length > 0) {
+        new Chart(document.getElementById('kaloriChart'), {
+        type:'bar',
+        data:{ labels:antE, datasets:[{ data:kalV, backgroundColor:'rgba(231,111,81,0.7)',
+        borderColor:'#e76f51', borderWidth:1, borderRadius:4 }] },
+        options:{...opts, scales:{y:{beginAtZero:true}}}
+        });
+        new Chart(document.getElementById('agirlikChart'), {
+        type:'line',
+        data:{ labels:antE, datasets:[{ data:agrV, borderColor:'#2d6a4f',
+        backgroundColor:'rgba(45,106,79,0.08)', borderWidth:2, tension:0.3,
+        fill:true, pointBackgroundColor:'#52b788', pointRadius:4 }] },
+        options:opts
+        });
+        }
+    </script>
+}
